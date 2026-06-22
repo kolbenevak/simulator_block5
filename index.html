@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр ИПК — Блок 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; }
+:root {
+  --navy: #2F4156; --teal: #567C8D; --sky: #C8D9E6; --beige: #F5EFEB;
+  --white: #fff; --green: #3a9c4f; --green-bg: #e8f5eb;
+  --red: #8b2222; --red-bg: #fdf0f0; --yellow: #d4a017; --yellow-bg: #fdf8e8;
+  --font: 'Montserrat', sans-serif;
+  --r-sm: 8px; --r-md: 12px; --r-lg: 18px; --r-full: 9999px;
+  --sh-sm: 0 2px 10px rgba(47,65,86,.09); --sh-md: 0 6px 24px rgba(47,65,86,.15);
+  --tr: 220ms cubic-bezier(.16,1,.3,1);
+}
+body { font-family: var(--font); font-size: 15px; color: var(--navy); background: var(--white); min-height: 100dvh; line-height: 1.6; }
+
+/* ═══ LANDING ═══ */
+#landing { display: flex; flex-direction: column; align-items: center; padding: 52px 20px 60px; min-height: 100dvh; }
+.lnd-header { text-align: center; margin-bottom: 44px; max-width: 680px; }
+.lnd-header h1 { font-size: clamp(1.5rem,3vw,2rem); font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+.lnd-header p { font-size: 14px; color: var(--teal); max-width: 56ch; margin: 0 auto; }
+.lnd-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--yellow-bg); color: var(--yellow); border-radius: var(--r-full); padding: 4px 12px; font-size: 12px; font-weight: 700; margin-bottom: 14px; }
+
+.sim-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(276px,1fr)); gap: 20px; max-width: 960px; width: 100%; }
+.sim-card { background: var(--sky); border-radius: var(--r-lg); padding: 26px 22px 22px; cursor: pointer; display: flex; flex-direction: column; gap: 13px; box-shadow: var(--sh-sm); transition: transform var(--tr), box-shadow var(--tr), background var(--tr); }
+.sim-card:hover { transform: translateY(-3px); box-shadow: var(--sh-md); background: #b8ccdc; }
+.card-top { display: flex; align-items: center; gap: 14px; }
+.card-av { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(255,255,255,.7); }
+.card-lbl { display: flex; flex-direction: column; gap: 2px; }
+.card-num { font-size: 11px; font-weight: 700; color: var(--teal); letter-spacing: .07em; text-transform: uppercase; }
+.card-title { font-size: 15px; font-weight: 700; color: var(--navy); line-height: 1.3; }
+.card-meta-row { font-size: 13px; color: var(--navy); }
+.card-meta-row b { font-weight: 700; }
+.card-task { background: rgba(255,255,255,.52); border-radius: var(--r-sm); padding: 10px 14px; font-size: 13px; color: var(--navy); line-height: 1.5; }
+.card-task b { font-weight: 700; }
+.card-btn { align-self: flex-start; background: var(--navy); color: var(--white); border: none; border-radius: var(--r-full); padding: 9px 22px; font-family: var(--font); font-size: 13px; font-weight: 600; cursor: pointer; transition: background var(--tr); margin-top: 2px; }
+.card-btn:hover { background: var(--teal); }
+
+/* ═══ EVALUATOR ═══ */
+#evaluator { display: none; flex-direction: column; min-height: 100dvh; }
+#evaluator.on { display: flex; }
+
+.ev-bar { background: var(--sky); padding: 12px 24px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid rgba(47,65,86,.1); position: sticky; top: 0; z-index: 10; flex-wrap: wrap; }
+.back-btn { background: none; border: none; font-family: var(--font); font-size: 13px; font-weight: 600; color: var(--teal); cursor: pointer; padding: 5px 10px 5px 0; display: flex; align-items: center; gap: 5px; transition: color var(--tr); }
+.back-btn:hover { color: var(--navy); }
+.back-btn svg { width: 15px; height: 15px; }
+.ev-bar-title { font-size: 14px; font-weight: 700; color: var(--navy); flex: 1; }
+.ev-prog { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--teal); }
+.ev-dot { width: 28px; height: 7px; border-radius: 4px; background: rgba(47,65,86,.15); transition: background var(--tr); }
+.ev-dot.g { background: var(--green); }
+.ev-dot.r { background: var(--red); }
+.ev-dot.y { background: var(--yellow); }
+
+.ev-body { flex: 1; padding: 24px 20px 40px; display: flex; flex-direction: column; gap: 24px; max-width: 860px; margin: 0 auto; width: 100%; }
+
+/* transcript */
+.transcript-box { background: var(--sky); border-radius: var(--r-lg); padding: 20px; }
+.transcript-box h2 { font-size: 13px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 14px; }
+.context-note { background: rgba(255,255,255,.6); border-left: 3px solid var(--teal); border-radius: 0 var(--r-sm) var(--r-sm) 0; padding: 10px 14px; font-size: 13px; color: var(--navy); line-height: 1.55; margin-bottom: 14px; }
+
+.tr-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tr-table tr { border-bottom: 1px solid rgba(47,65,86,.08); }
+.tr-table tr:last-child { border-bottom: none; }
+.tr-table td { padding: 9px 12px; vertical-align: top; }
+.tr-table td:first-child { font-weight: 700; color: var(--teal); white-space: nowrap; padding-right: 16px; width: 130px; }
+.tr-table td:first-child.interviewer { color: var(--navy); }
+
+/* indicator block */
+.indicator-block { background: white; border-radius: var(--r-lg); padding: 22px; box-shadow: var(--sh-sm); display: flex; flex-direction: column; gap: 18px; }
+.ind-label { font-size: 11px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: .07em; }
+.ind-title { font-size: 15px; font-weight: 700; color: var(--navy); line-height: 1.35; }
+
+.task-section { display: flex; flex-direction: column; gap: 10px; }
+.task-heading { font-size: 12px; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: .05em; }
+.task-hint { font-size: 13px; color: var(--teal); font-style: italic; }
+
+.opt-list { display: flex; flex-direction: column; gap: 7px; }
+.opt-btn {
+  background: var(--beige); border: 2px solid transparent; border-radius: var(--r-md);
+  padding: 11px 15px; font-family: var(--font); font-size: 13px; font-weight: 500;
+  color: var(--navy); cursor: pointer; text-align: left; line-height: 1.45;
+  transition: background var(--tr), border-color var(--tr), transform var(--tr);
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.opt-btn:hover { background: var(--sky); border-color: var(--teal); }
+.opt-btn:active { transform: scale(.99); }
+.opt-btn.correct { background: var(--green-bg); border-color: var(--green); }
+.opt-btn.wrong { background: var(--red-bg); border-color: var(--red); }
+.opt-btn.disabled { cursor: default; }
+.opt-key { width: 24px; height: 24px; border-radius: 50%; background: rgba(47,65,86,.12); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.opt-key.c { background: var(--green); color: white; }
+.opt-key.w { background: var(--red); color: white; }
+
+/* score buttons */
+.score-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.score-btn {
+  background: var(--beige); border: 2px solid transparent; border-radius: var(--r-md);
+  padding: 14px 8px; font-family: var(--font); font-size: 20px; font-weight: 700;
+  color: var(--navy); cursor: pointer; text-align: center;
+  transition: background var(--tr), border-color var(--tr);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.score-btn span { font-size: 10px; font-weight: 600; color: var(--teal); text-transform: uppercase; letter-spacing: .04em; }
+.score-btn:hover { background: var(--sky); border-color: var(--teal); }
+.score-btn.correct { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+.score-btn.wrong { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+.score-btn.disabled { cursor: default; }
+
+/* feedback inline */
+.fb-inline { border-radius: var(--r-md); padding: 14px 16px; font-size: 13px; line-height: 1.6; color: var(--navy); display: none; }
+.fb-inline.ok { background: var(--green-bg); border-left: 3px solid var(--green); display: block; }
+.fb-inline.err { background: var(--red-bg); border-left: 3px solid var(--red); display: block; }
+.fb-inline strong { font-weight: 700; }
+
+/* alexey comment */
+.alexey-comment { display: none; flex-direction: column; gap: 0; }
+.alexey-comment.vis { display: flex; }
+.alex-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.alex-av { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.alex-name { font-size: 12px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: .06em; }
+.alex-text { background: rgba(47,65,86,.05); border-radius: var(--r-md); padding: 12px 15px; font-size: 13px; color: var(--navy); line-height: 1.65; border-left: 3px solid var(--navy); }
+
+/* next button */
+.next-wrap { display: flex; justify-content: flex-end; }
+.next-btn { background: var(--navy); color: white; border: none; border-radius: var(--r-full); padding: 11px 28px; font-family: var(--font); font-size: 13px; font-weight: 700; cursor: pointer; transition: background var(--tr); display: none; }
+.next-btn.vis { display: block; }
+.next-btn:hover { background: var(--teal); }
+
+.summary-block { background: rgba(47,65,86,.06); border-radius: var(--r-md); padding: 16px; font-size: 13px; color: var(--navy); line-height: 1.65; display: none; }
+.summary-block.vis { display: block; }
+.summary-block strong { font-weight: 700; }
+
+/* ═══ RESULT ═══ */
+#result { display: none; flex-direction: column; align-items: center; padding: 60px 20px; min-height: 100dvh; }
+#result.on { display: flex; }
+.res-inner { max-width: 560px; width: 100%; display: flex; flex-direction: column; gap: 22px; align-items: center; text-align: center; }
+.res-title { font-size: clamp(1.3rem,3vw,1.75rem); font-weight: 700; color: var(--navy); }
+.res-sub { font-size: 14px; color: var(--teal); max-width: 52ch; }
+.res-score-wrap { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.res-score-item { background: var(--sky); border-radius: var(--r-lg); padding: 16px 24px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.res-score-num { font-size: 28px; font-weight: 700; color: var(--navy); }
+.res-score-lbl { font-size: 11px; font-weight: 600; color: var(--teal); text-transform: uppercase; letter-spacing: .06em; text-align: center; }
+.res-box { background: var(--sky); border-radius: var(--r-lg); padding: 20px; width: 100%; text-align: left; }
+.res-box h3 { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+.res-box ul { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.res-box li { font-size: 13px; color: var(--navy); padding-left: 16px; position: relative; line-height: 1.5; }
+.res-box li::before { content: "—"; position: absolute; left: 0; color: var(--teal); }
+.res-key { background: rgba(47,65,86,.06); border-radius: var(--r-md); padding: 14px 16px; font-size: 13px; font-style: italic; color: var(--navy); line-height: 1.65; border-left: 3px solid var(--navy); text-align: left; width: 100%; }
+.res-key b { font-style: normal; font-weight: 700; }
+.res-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.res-btn-p { background: var(--navy); color: white; border: none; border-radius: var(--r-full); padding: 11px 26px; font-family: var(--font); font-size: 13px; font-weight: 600; cursor: pointer; transition: background var(--tr); }
+.res-btn-p:hover { background: var(--teal); }
+.res-btn-s { background: var(--sky); border: none; border-radius: var(--r-full); padding: 11px 26px; font-family: var(--font); font-size: 13px; font-weight: 600; cursor: pointer; color: var(--navy); transition: background var(--tr); }
+.res-btn-s:hover { background: #b8ccdc; }
+
+@media (max-width: 600px) {
+  .ev-body { padding: 16px 12px 32px; }
+  .score-opts { grid-template-columns: repeat(4,1fr); gap: 5px; }
+  .score-btn { font-size: 17px; padding: 12px 4px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="lnd-header">
+    <div class="lnd-badge">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 1v7l4 2"/><circle cx="8" cy="8" r="7"/></svg>
+      Новый формат
+    </div>
+    <h1>Тренировка адаптации к разным типам кандидатов</h1>
+    <p>Три сценария — три разных типа кандидата. Потренируйтесь адаптировать технику интервью под каждого: от закрытого и уклончивого до тревожного и социально желательного.</p>
+  </div>
+  <div class="sim-grid" id="sim-grid"></div>
+</div>
+
+<!-- EVALUATOR -->
+<div id="evaluator">
+  <div class="ev-bar">
+    <button class="back-btn" onclick="toLanding()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 3L5 8l5 5"/></svg>
+      К выбору
+    </button>
+    <div class="ev-bar-title" id="ev-bar-title"></div>
+    <div class="ev-prog" id="ev-prog"></div>
+  </div>
+  <div class="ev-body" id="ev-body"></div>
+</div>
+
+<!-- RESULT -->
+<div id="result">
+  <div class="res-inner">
+    <div class="res-title" id="res-title"></div>
+    <div class="res-sub" id="res-sub"></div>
+    <div class="res-score-wrap" id="res-scores"></div>
+    <div class="res-box">
+      <h3>Ключевые правила оценки</h3>
+      <ul id="res-rules"></ul>
+    </div>
+    <div class="res-key" id="res-key"></div>
+    <div class="res-btns">
+      <button class="res-btn-s" onclick="restart()">Пройти снова</button>
+      <button class="res-btn-p" onclick="toLanding()">К другим симуляторам</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALEXEY = "https://i.imgur.com/LzAv5VT.jpeg";
+const CAV = ["https://i.imgur.com/NSSoTKb.jpeg","https://i.imgur.com/5oTX7w6.jpeg","https://i.imgur.com/dcAPk5U.jpeg"];
+const SCALE = {1:"Не проявлен",2:"Частично",3:"Полностью",4:"Образцово"};
+
+const SIMS = [
+  {
+    num: "Симулятор 1",
+    title: "Менеджер по продажам B2B",
+    post: "Менеджер по продажам B2B",
+    comp: "Управление результатом",
+    task: "Прочитайте транскрипт, выберите нужные цитаты и выставьте баллы по двум индикаторам компетенции.",
+    context: "Вы завершили интервью с кандидатом на позицию менеджера по продажам B2B. Ниже — транскрипт фрагмента интервью по компетенции «Управление результатом». Ваша задача: прочитать транскрипт, выбрать релевантные цитаты, соотнести их с индикаторами и выставить обоснованный балл.",
+    transcript: [
+      {who:"Интервьюер", text:"Расскажите о ситуации, когда план продаж был под угрозой. Что именно вы сделали?"},
+      {who:"Кандидат", text:"Да, был такой случай в третьем квартале прошлого года. В середине октября я посмотрел свои показатели — а я еженедельно сверяюсь с планом — и увидел, что отстаю на 30%. До конца квартала полтора месяца."},
+      {who:"Интервьюер", text:"Расскажите подробнее: что именно вы увидели в показателях?"},
+      {who:"Кандидат", text:"Я открыл CRM и посмотрел воронку: у меня было 12 сделок в работе, но 8 из них зависли на этапе согласования. Я понял, что проблема не в количестве лидов, а в скорости закрытия."},
+      {who:"Интервьюер", text:"И что вы сделали дальше?"},
+      {who:"Кандидат", text:"Я составил список этих 8 сделок и позвонил каждому клиенту лично — не через email, а именно позвонил. Выяснил причину задержки у каждого. У троих была внутренняя бюрократия, у двух — сомнения по условиям. Двух из них я закрыл в течение двух недель."},
+      {who:"Интервьюер", text:"Каков был итоговый результат?"},
+      {who:"Кандидат", text:"К концу квартала я выполнил план на 97%. Не 100%, но с учётом того, что в октябре был на 70%, — это был реальный разворот."}
+    ],
+    indicators: [
+      {
+        id: "1.1",
+        title: "Еженедельно сверяется с показателями, не ждёт конца периода",
+        taskA: "Выберите цитату из транскрипта, которая подтверждает этот индикатор",
+        opts: [
+          {t: "«был такой случай в третьем квартале прошлого года»", ok: false, fb: "Это контекст ситуации (S), а не индикатор поведения. Цитата не подтверждает еженедельный контроль показателей."},
+          {t: "«а я еженедельно сверяюсь с планом — и увидел, что отстаю на 30%»", ok: true, fb: "Точная цитата прямо подтверждает индикатор: кандидат описывает регулярную практику и раннее обнаружение отклонения."},
+          {t: "«К концу квартала я выполнил план на 97%»", ok: false, fb: "Это результат (R), а не индикатор процесса контроля. Результат не доказывает, что контроль был регулярным."},
+          {t: "Цитаты не нужны — кандидат в целом говорит о своей дисциплинированности", ok: false, fb: "Балл без цитаты — это интерпретация, а не оценка. Оценочный лист требует конкретного текстового подтверждения из транскрипта."}
+        ],
+        scores: [
+          {v:1, ok:false, fb:"Балл 1 означает отсутствие индикатора. Но кандидат явно описал еженедельный контроль показателей — это прямое подтверждение."},
+          {v:2, ok:false, fb:"Балл 2 означает частичное проявление. Но цитата однозначна и конкретна — это полное проявление индикатора, заслуживающее балла 3."},
+          {v:3, ok:true, fb:"Верно. Кандидат назвал конкретную частоту (еженедельно), конкретное отклонение (30%) и конкретный момент обнаружения (середина октября). Это полное проявление индикатора."},
+          {v:4, ok:false, fb:"Балл 4 означает образцовое проявление с дополнительными элементами. Кандидат описал норму, а не исключительное поведение — балл 3 точнее."}
+        ],
+        alexeyComment: "Ключевое правило: балл выставляется на основе цитаты из транскрипта, а не общего впечатления. Здесь кандидат дал конкретику: частота (еженедельно), отклонение (30%), момент (середина октября). Это полное проявление — балл 3."
+      },
+      {
+        id: "1.2",
+        title: "Самостоятельно диагностирует причину отставания, не ждёт указания руководителя",
+        taskA: "Выберите цитату из транскрипта, которая подтверждает этот индикатор",
+        opts: [
+          {t: "«я составил список этих 8 сделок и позвонил каждому клиенту лично»", ok: false, fb: "Это действие (A), а не диагностика причины. Данная цитата подтверждает другой индикатор — инициативность в работе с клиентами."},
+          {t: "«Я открыл CRM и посмотрел воронку: … Я понял, что проблема не в количестве лидов, а в скорости закрытия»", ok: true, fb: "Точная цитата: кандидат самостоятельно открыл данные, проанализировал воронку и сформулировал диагноз. Это прямое подтверждение индикатора."},
+          {t: "«К концу квартала я выполнил план на 97%»", ok: false, fb: "Это результат. Он не доказывает, как именно кандидат диагностировал проблему — только что в итоге получилось."},
+          {t: "«у меня было 12 сделок в работе, но 8 из них зависли на этапе согласования»", ok: false, fb: "Это наблюдение (часть диагностики), но не вывод. Цитата неполная — без вывода «проблема не в лидах, а в скорости» она не подтверждает индикатор целиком."}
+        ],
+        scores: [
+          {v:1, ok:false, fb:"Кандидат явно описал самостоятельный анализ данных и формулировку диагноза. Балл 1 не соответствует тексту транскрипта."},
+          {v:2, ok:false, fb:"Частичное проявление предполагает, что диагностика была поверхностной или с подсказкой. Здесь кандидат описал полный аналитический цикл — это балл 3."},
+          {v:3, ok:true, fb:"Верно. Кандидат самостоятельно: открыл данные, сегментировал воронку, сформулировал гипотезу о причине. Это полное проявление индикатора."},
+          {v:4, ok:false, fb:"Балл 4 предполагал бы системное внедрение диагностики как практики или обучение команды. Этого в транскрипте нет."}
+        ],
+        alexeyComment: "Распространённая ошибка — выбрать цитату про действия (звонки клиентам), а не про диагностику. Важно различать: диагностика — это «я понял причину», действие — это «я сделал X». Оба важны, но относятся к разным индикаторам."
+      }
+    ],
+    summary: "В этом транскрипте кандидат дал высококачественный STAR-ответ: конкретная ситуация, измеримое отставание, самостоятельная диагностика, конкретные шаги, измеримый результат. Оба индикатора подтверждены цитатами. Типичная ошибка: выбрать цитату-результат (97%) вместо цитаты-поведения.",
+    rules: [
+      "Балл выставляется только по цитате из транскрипта, не по общему впечатлению",
+      "Результат (R) и поведение (A) подтверждают разные индикаторы — не путайте их",
+      "Оцениваем то, что кандидат реально сказал, а не что мог иметь в виду"
+    ],
+    key: "Результат говорит о том, что получилось — не о том, как кандидат себя ведёт. Поведенческий индикатор подтверждается только действием или практикой, описанной от первого лица."
+  },
+  {
+    num: "Симулятор 2",
+    title: "Аналитик данных",
+    post: "Аналитик данных",
+    comp: "Аналитическое мышление",
+    task: "Оцените транскрипт кандидата, который нервничал в начале. Оценивайте только то, что реально прозвучало — не додумывайте.",
+    context: "Вы завершили интервью с кандидатом на позицию аналитика данных. Ниже — транскрипт фрагмента интервью по компетенции «Аналитическое мышление». Обратите внимание: кандидат нервничал в начале, поэтому часть ответов размыта. Ваша задача — оценивать только то, что кандидат реально сказал, а не что он мог иметь в виду.",
+    transcript: [
+      {who:"Интервьюер", text:"Расскажите о ситуации, когда вам нужно было разобраться в сложных данных и сделать вывод из них."},
+      {who:"Кандидат", text:"Ну… у нас был проект с маркетингом. Они попросили понять, почему падает маржинальность. Данные были в трёх разных системах…"},
+      {who:"Интервьюер", text:"Расскажите подробнее: какая задача стояла перед вами лично?"},
+      {who:"Кандидат", text:"Мне нужно было свести данные из трёх систем в одну таблицу, найти причину падения маржи и дать рекомендации финансовому директору."},
+      {who:"Интервьюер", text:"Расскажите пошагово: как именно вы проводили этот анализ?"},
+      {who:"Кандидат", text:"Сначала я выгрузил данные из всех трёх систем. Потом я нашёл расхождение: в одном сегменте себестоимость росла, а это нигде не отражалось в отчётах. Построил динамику за 12 месяцев, сделал визуализацию."},
+      {who:"Интервьюер", text:"Какой был результат?"},
+      {who:"Кандидат", text:"Финансовый директор принял рекомендацию. Ввели новую статью учёта, и через квартал маржинальность этого сегмента выросла на 4 процентных пункта."}
+    ],
+    indicators: [
+      {
+        id: "2.1",
+        title: "Структурирует анализ: разбивает задачу на шаги, не действует хаотично",
+        taskA: "Выберите цитату из транскрипта, которая подтверждает этот индикатор",
+        opts: [
+          {t: "«Данные были в трёх разных системах»", ok: false, fb: "Это описание контекста (S), а не структуры анализа. Факт о системах не доказывает, что кандидат работал структурированно."},
+          {t: "«Сначала я выгрузил данные из всех трёх систем. Потом я нашёл расхождение… Построил динамику за 12 месяцев, сделал визуализацию»", ok: true, fb: "Точная цитата: кандидат описывает последовательность шагов с маркерами порядка («сначала», «потом»). Это прямое подтверждение структурированного подхода."},
+          {t: "«Финансовый директор принял рекомендацию»", ok: false, fb: "Это результат (R). Принятие рекомендации не доказывает структурированность анализа — оно говорит лишь об итоге."},
+          {t: "«мне нужно было свести данные из трёх систем в одну таблицу»", ok: false, fb: "Это задача (T), а не действие. Описание того, что нужно было сделать, не является доказательством того, как это было сделано."}
+        ],
+        scores: [
+          {v:1, ok:false, fb:"Кандидат описал чёткую последовательность шагов с маркерами порядка. Балл 1 не соответствует транскрипту."},
+          {v:2, ok:false, fb:"Балл 2 уместен, если структура была частичной или непоследовательной. Здесь кандидат дал полную пошаговую последовательность — это балл 3."},
+          {v:3, ok:true, fb:"Верно. Кандидат описал три чётких последовательных шага с маркерами: выгрузка → поиск расхождения → визуализация динамики. Это полное проявление индикатора."},
+          {v:4, ok:false, fb:"Балл 4 предполагал бы системное внедрение методологии анализа или обучение команды. Этого в транскрипте нет."}
+        ],
+        alexeyComment: "Ключевая ошибка здесь — выбрать цитату о задаче (T) вместо цитаты о действиях (A). Правило: индикаторы оцениваются по действиям кандидата, а не по контексту или задаче. Ищите в транскрипте глаголы от первого лица: «я выгрузил», «я нашёл», «я построил»."
+      },
+      {
+        id: "2.2",
+        title: "Формулирует вывод с опорой на данные, а не на интуицию",
+        taskA: "Выберите цитату из транскрипта, которая подтверждает этот индикатор",
+        opts: [
+          {t: "«понять, почему падает маржинальность»", ok: false, fb: "Это запрос от маркетинга — постановка задачи, а не вывод кандидата. Цитата не подтверждает, как именно кандидат пришёл к выводу."},
+          {t: "«я нашёл расхождение: в одном сегменте себестоимость росла, а это нигде не отражалось в отчётах»", ok: true, fb: "Точная цитата: кандидат описывает конкретный факт, который он обнаружил в данных — это и есть вывод с опорой на данные, а не на предположение."},
+          {t: "«через квартал маржинальность этого сегмента выросла на 4 процентных пункта»", ok: false, fb: "Это результат внедрения рекомендации — не вывод из анализа. Рост маржи произошёл после, а не является самим выводом."},
+          {t: "Кандидат в целом говорит аналитически, цитата не обязательна", ok: false, fb: "Оценка без цитаты — это когнитивное искажение (эффект ореола). Впечатление об аналитичности не заменяет текстовое подтверждение конкретного индикатора."}
+        ],
+        scores: [
+          {v:1, ok:false, fb:"Кандидат явно описал обнаружение конкретного факта в данных. Балл 1 не соответствует транскрипту."},
+          {v:2, ok:false, fb:"Балл 2 предполагал бы вывод на основе общих наблюдений без конкретики. Здесь — точный факт: конкретный сегмент, конкретное расхождение, конкретная ошибка в учёте."},
+          {v:3, ok:true, fb:"Верно. Кандидат обнаружил конкретное расхождение в данных (себестоимость росла, но не отражалась в отчётах) и сформулировал чёткий вывод о причине. Балл 3 обоснован."},
+          {v:4, ok:false, fb:"Балл 4 предполагал бы, например, разработку методологии обнаружения расхождений или построение системы мониторинга. Этого в транскрипте нет."}
+        ],
+        alexeyComment: "Частая ошибка — выбрать результат (рост маржи на 4 п.п.) вместо цитаты-вывода. Важно различать: вывод — это «я понял, что причина в X», результат — это «после этого произошло Y». Оба важны, но подтверждают разные индикаторы."
+      }
+    ],
+    summary: "В этом транскрипте кандидат нервничал в начале — ситуация (S) получилась размытой. Но к шагу 3 (действия) и шагу 4 (результат) он дал конкретные, измеримые данные. Правило оценки: оцениваем то, что реально прозвучало — не «исправляем» размытое начало в пользу кандидата.",
+    rules: [
+      "Оцениваем то, что реально прозвучало — не додумываем за кандидата",
+      "Задача (T) и действие (A) — разные элементы STAR; не путайте их при выборе цитаты",
+      "Эффект ореола: плавная речь ≠ высокий балл. Нужна конкретная цитата"
+    ],
+    key: "Если S размыта, но A и R конкретны — оцениваем по тому, что есть. Не додумывайте. Результат и вывод — разные вещи: результат говорит о том, что произошло; вывод — о том, что кандидат понял из данных."
+  },
+  {
+    num: "Симулятор 3",
+    title: "Руководитель проекта",
+    post: "Руководитель проекта",
+    comp: "Влияние без полномочий",
+    task: "Оцените транскрипт опытного кандидата с гладкими ответами. Не поддавайтесь на плавность речи — оценивайте только конкретные поведенческие факты.",
+    context: "Вы завершили интервью с кандидатом на позицию руководителя проекта. Ниже — транскрипт фрагмента интервью по компетенции «Влияние без полномочий». Кандидат опытный и уверенный — его ответы гладкие. Ваша задача: не поддаваться на плавность речи и оценивать только конкретные поведенческие факты.",
+    transcript: [
+      {who:"Интервьюер", text:"Расскажите о ситуации, когда вам нужно было убедить коллег или партнёров, не имея формальных полномочий."},
+      {who:"Кандидат", text:"Да, был такой кейс в прошлом году. У нас был проект по запуску нового продукта. Один из разработчиков не укладывался в сроки — задача неделю висела в Jira без прогресса, коммитов не было."},
+      {who:"Интервьюер", text:"Расскажите подробнее: что именно вы сделали?"},
+      {who:"Кандидат", text:"Я назначил встречу один на один — не на статусе, а личную. Хотел поговорить без свидетелей. Я не стал обвинять, а просто спросил: что происходит, чем я могу помочь?"},
+      {who:"Интервьюер", text:"Какие конкретные шаги вы предприняли после разговора?"},
+      {who:"Кандидат", text:"Выяснилось, что у него была техническая блокировка — не хватало доступа к одному API. Я эскалировал это на тимлида в тот же день. Параллельно договорился с двумя другими разработчиками взять часть его задач на 3 дня."},
+      {who:"Интервьюер", text:"Каков был результат?"},
+      {who:"Кандидат", text:"Мы сдали модуль с задержкой в 2 дня вместо прогнозируемых 10. Продукт запустился в срок."}
+    ],
+    indicators: [
+      {
+        id: "3.1",
+        title: "Выясняет причину проблемы у человека напрямую, прежде чем эскалировать",
+        taskA: "Выберите цитату из транскрипта, которая подтверждает этот индикатор",
+        opts: [
+          {t: "«задача неделю висела в Jira без прогресса, коммитов не было»", ok: false, fb: "Это наблюдение (часть S) — кандидат описывает, что увидел. Это не его действие и не разговор с разработчиком."},
+          {t: "«Я эскалировал это на тимлида в тот же день»", ok: false, fb: "Это следующий шаг — эскалация после разговора. Данная цитата подтверждает другой индикатор (оперативность), а не выяснение причины напрямую."},
+          {t: "«Я назначил встречу один на один… Я не стал обвинять, а просто спросил: что происходит, чем я могу помочь?»", ok: true, fb: "Точная цитата: кандидат описывает конкретное действие (встреча 1:1) и конкретный подход (без обвинений, открытый вопрос). Это полное проявление индикатора."},
+          {t: "«Хотел поговорить без свидетелей»", ok: false, fb: "Это намерение, а не действие. Намерение не является поведенческим индикатором — важно, что кандидат реально сделал."}
+        ],
+        scores: [
+          {v:1, ok:false, fb:"Кандидат явно описал прямой разговор с разработчиком до эскалации. Балл 1 не соответствует транскрипту."},
+          {v:2, ok:false, fb:"Балл 2 предполагал бы поверхностный или формальный разговор. Кандидат описал продуманный подход: 1:1, без обвинений, открытый вопрос — это выше базового уровня."},
+          {v:3, ok:false, fb:"Балл 3 был бы уместен при стандартном выяснении причины. Здесь кандидат проявил дополнительные элементы: выбрал формат 1:1, сознательно отказался от публичного давления, использовал открытый вопрос. Это балл 4."},
+          {v:4, ok:true, fb:"Верно. Кандидат продемонстрировал не просто выяснение причины, но и осознанный выбор подхода: встреча 1:1, отсутствие обвинений, открытый вопрос. Это образцовое проявление индикатора — балл 4."}
+        ],
+        alexeyComment: "Здесь важно различать намерение («хотел поговорить без свидетелей») и действие («назначил встречу 1:1, не стал обвинять, спросил»). Оцениваем только действия. Обратите внимание на балл: 4, а не 3 — потому что кандидат описал не просто факт разговора, но и осознанный выбор формата и тона."
+      },
+      {
+        id: "3.2",
+        title: "Организует помощь коллегам без формального распределения задач от руководителя",
+        taskA: "Выберите цитату из транскрипта, которая подтверждает этот индикатор",
+        opts: [
+          {t: "«Мы сдали модуль с задержкой в 2 дня вместо прогнозируемых 10»", ok: false, fb: "Это результат (R). Он говорит о том, что получилось, но не о том, как кандидат влиял на коллег без полномочий."},
+          {t: "«договорился с двумя другими разработчиками взять часть его задач на 3 дня»", ok: true, fb: "Точная цитата: кандидат самостоятельно, без указания сверху, организовал перераспределение задач через договорённость. Это прямое подтверждение влияния без полномочий."},
+          {t: "«Продукт запустился в срок»", ok: false, fb: "Это итоговый результат проекта, а не действие кандидата. Запуск в срок — следствие всей совокупности действий команды."},
+          {t: "«Я эскалировал это на тимлида в тот же день»", ok: false, fb: "Эскалация — это использование формальной иерархии, а не влияние без полномочий. Данная цитата подтверждает другой индикатор — оперативность решения проблем."}
+        ],
+        scores: [
+          {v:1, ok:false, fb:"Кандидат явно описал самостоятельную организацию помощи через договорённость с коллегами. Балл 1 не соответствует транскрипту."},
+          {v:2, ok:false, fb:"Балл 2 предполагал бы просьбу о помощи без конкретной договорённости. Здесь кандидат: сам инициировал, сам договорился, установил конкретный срок (3 дня)."},
+          {v:3, ok:false, fb:"Балл 3 был бы уместен при стандартной просьбе о помощи. Кандидат организовал конкретное временное перераспределение без формального полномочия — это выше среднего."},
+          {v:4, ok:true, fb:"Верно. Кандидат самостоятельно организовал помощь: инициировал, договорился с двумя коллегами, установил конкретный срок. Всё это — без формального распределения задач от руководителя. Балл 4 обоснован."}
+        ],
+        alexeyComment: "Типичная ошибка — выбрать цитату об эскалации (тимлид) вместо цитаты о влиянии на коллег. Важно: эскалация — это использование иерархии, а не влияние без полномочий. Индикатор «влияние без полномочий» подтверждается только действиями через договорённость, убеждение, взаимопомощь — не через команды сверху."
+      }
+    ],
+    summary: "В этом транскрипте кандидат дал богатый STAR-ответ с несколькими конкретными действиями. Задача оценщика — не «усреднить» все действия в один балл, а соотнести каждое действие с конкретным индикатором. Одни действия (эскалация) подтверждают одни индикаторы, другие (встреча 1:1, договорённость с коллегами) — другие. Не смешивайте их.",
+    rules: [
+      "Намерение ≠ действие: оцениваем только то, что кандидат реально сделал",
+      "Эскалация через иерархию — не «влияние без полномочий»; соотносите цитату с нужным индикатором",
+      "Один богатый STAR-ответ может содержать данные по нескольким разным индикаторам"
+    ],
+    key: "Один и тот же транскрипт содержит данные по разным индикаторам. Не усредняйте — соотносите каждое конкретное действие с конкретным индикатором. Плавность речи и уверенность кандидата — не критерий оценки."
+  }
+];
+
+let curSim = 0, curInd = 0, aChosen = false, bChosen = false;
+let scoreA = 0, scoreB = 0; // per indicator: 1=correct
+let totalA = 0, totalB = 0;
+
+const grid = document.getElementById('sim-grid');
+SIMS.forEach((s, i) => {
+  const c = document.createElement('div');
+  c.className = 'sim-card';
+  c.onclick = () => startSim(i);
+  c.innerHTML = `
+    <div class="card-top">
+      <img class="card-av" src="${CAV[i]}" alt="">
+      <div class="card-lbl"><span class="card-num">${s.num}</span><div class="card-title">${s.title}</div></div>
+    </div>
+    <div class="card-meta-row"><b>Должность:</b> ${s.post}</div>
+    <div class="card-meta-row"><b>Компетенция:</b> ${s.comp}</div>
+    <div class="card-task"><b>Задача:</b> ${s.task}</div>
+    <button class="card-btn" onclick="event.stopPropagation();startSim(${i})">Начать оценку</button>`;
+  grid.appendChild(c);
+});
+
+function toLanding() {
+  document.getElementById('landing').style.display = 'flex';
+  document.getElementById('evaluator').className = '';
+  document.getElementById('evaluator').style.display = 'none';
+  document.getElementById('result').className = '';
+  document.getElementById('result').style.display = 'none';
+}
+
+function startSim(idx) {
+  curSim = idx; curInd = 0; totalA = 0; totalB = 0;
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('result').className = '';
+  document.getElementById('result').style.display = 'none';
+  const ev = document.getElementById('evaluator');
+  ev.style.display = 'flex'; ev.className = 'on';
+  document.getElementById('ev-bar-title').textContent = SIMS[idx].num + ': ' + SIMS[idx].title;
+  renderEvaluator();
+}
+
+function restart() { startSim(curSim); }
+
+function renderProg() {
+  const sim = SIMS[curSim];
+  const wrap = document.getElementById('ev-prog');
+  wrap.innerHTML = '';
+  sim.indicators.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'ev-dot' + (i < curInd ? ' g' : i === curInd ? ' y' : '');
+    wrap.appendChild(d);
+  });
+  const lbl = document.createElement('span');
+  lbl.textContent = `Индикатор ${curInd+1} / ${sim.indicators.length}`;
+  wrap.appendChild(lbl);
+}
+
+function renderEvaluator() {
+  renderProg();
+  const sim = SIMS[curSim];
+  const ind = sim.indicators[curInd];
+  const body = document.getElementById('ev-body');
+  body.innerHTML = '';
+
+  // Transcript
+  const trBox = document.createElement('div');
+  trBox.className = 'transcript-box';
+  trBox.innerHTML = `<h2>📄 Транскрипт интервью — ${sim.post}</h2>
+    <div class="context-note">${sim.context}</div>
+    <table class="tr-table">${sim.transcript.map(r =>
+      `<tr><td class="${r.who==='Интервьюер'?'interviewer':''}">${r.who}</td><td>${r.text}</td></tr>`
+    ).join('')}</table>`;
+  body.appendChild(trBox);
+
+  // Scale hint
+  const scaleHint = document.createElement('div');
+  scaleHint.style.cssText = 'background:var(--beige);border-radius:var(--r-md);padding:10px 16px;font-size:12px;color:var(--navy);display:flex;gap:12px;flex-wrap:wrap;';
+  scaleHint.innerHTML = '<b style="margin-right:4px">Шкала:</b>' + [1,2,3,4].map(v=>`<span><b>${v}</b> — ${SCALE[v]}</span>`).join('');
+  body.appendChild(scaleHint);
+
+  // Indicator block
+  const indBlock = document.createElement('div');
+  indBlock.className = 'indicator-block';
+  indBlock.innerHTML = `
+    <div><div class="ind-label">Индикатор ${ind.id}</div><div class="ind-title">${ind.title}</div></div>`;
+
+  // Task A
+  const taskA = document.createElement('div');
+  taskA.className = 'task-section';
+  taskA.innerHTML = `<div class="task-heading">Задание А</div><div class="task-hint">${ind.taskA}</div>`;
+  const optsA = document.createElement('div');
+  optsA.className = 'opt-list';
+  const fbA = document.createElement('div');
+  fbA.className = 'fb-inline';
+  const alexA = document.createElement('div');
+  alexA.className = 'alexey-comment';
+
+  let aLocked = false;
+  ind.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    const letters = ['А','Б','В','Г'];
+    btn.innerHTML = `<span class="opt-key">${letters[i]}</span><span>${o.t}</span>`;
+    btn.onclick = () => {
+      if (aLocked) return;
+      aLocked = true;
+      if (o.ok) totalA++;
+      optsA.querySelectorAll('.opt-btn').forEach((b,j) => {
+        b.classList.add('disabled');
+        if (ind.opts[j].ok) { b.classList.add('correct'); b.querySelector('.opt-key').classList.add('c'); }
+        else if (j === i && !o.ok) { b.classList.add('wrong'); b.querySelector('.opt-key').classList.add('w'); }
+      });
+      fbA.className = 'fb-inline ' + (o.ok ? 'ok' : 'err');
+      fbA.innerHTML = (o.ok ? '<strong>✓ Верно.</strong> ' : '<strong>✗ Не совсем.</strong> ') + o.fb;
+      // show score section
+      taskB.style.display = 'flex';
+    };
+    optsA.appendChild(btn);
+  });
+  taskA.appendChild(optsA);
+  taskA.appendChild(fbA);
+
+  // Task B
+  const taskB = document.createElement('div');
+  taskB.className = 'task-section';
+  taskB.style.display = 'none';
+  taskB.innerHTML = `<div class="task-heading">Задание Б</div><div class="task-hint">Выберите балл (1–4) по этому индикатору</div>`;
+  const scoreWrap = document.createElement('div');
+  scoreWrap.className = 'score-opts';
+  const fbB = document.createElement('div');
+  fbB.className = 'fb-inline';
+  const nextWrap = document.createElement('div');
+  nextWrap.className = 'next-wrap';
+  const nextBtn = document.createElement('button');
+  nextBtn.className = 'next-btn';
+  const isLast = curInd === sim.indicators.length - 1;
+  nextBtn.textContent = isLast ? 'Посмотреть итог' : 'Следующий индикатор →';
+  nextBtn.onclick = () => {
+    if (isLast) showResult();
+    else { curInd++; renderEvaluator(); }
+  };
+  nextWrap.appendChild(nextBtn);
+
+  let bLocked = false;
+  ind.scores.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'score-btn';
+    btn.innerHTML = `${s.v}<span>${SCALE[s.v]}</span>`;
+    btn.onclick = () => {
+      if (bLocked) return;
+      bLocked = true;
+      if (s.ok) totalB++;
+      scoreWrap.querySelectorAll('.score-btn').forEach((b,j) => {
+        b.classList.add('disabled');
+        if (ind.scores[j].ok) b.classList.add('correct');
+        else if (ind.scores[j].v === s.v && !s.ok) b.classList.add('wrong');
+      });
+      fbB.className = 'fb-inline ' + (s.ok ? 'ok' : 'err');
+      fbB.innerHTML = (s.ok ? '<strong>✓ Верно.</strong> ' : '<strong>✗ Не точно.</strong> ') + s.fb;
+      // show alexey
+      alexA.innerHTML = `
+        <div class="alex-top"><img class="alex-av" src="${ALEXEY}" alt="Алексей"><span class="alex-name">Алексей — комментарий оценщика</span></div>
+        <div class="alex-text">${ind.alexeyComment}</div>`;
+      alexA.classList.add('vis');
+      nextBtn.classList.add('vis');
+    };
+    scoreWrap.appendChild(btn);
+  });
+
+  taskB.appendChild(scoreWrap);
+  taskB.appendChild(fbB);
+
+  indBlock.appendChild(taskA);
+  indBlock.appendChild(taskB);
+  indBlock.appendChild(alexA);
+  indBlock.appendChild(nextWrap);
+  body.appendChild(indBlock);
+
+  // Summary (only on last indicator)
+  if (isLast) {
+    const sumBox = document.createElement('div');
+    sumBox.className = 'summary-block vis';
+    sumBox.innerHTML = `<strong>Итог симулятора:</strong> ${sim.summary}`;
+    body.appendChild(sumBox);
+  }
+}
+
+function showResult() {
+  const sim = SIMS[curSim];
+  document.getElementById('evaluator').className = '';
+  document.getElementById('evaluator').style.display = 'none';
+  const rs = document.getElementById('result');
+  rs.style.display = 'flex'; rs.className = 'on';
+
+  document.getElementById('res-title').textContent = sim.num + ' завершён';
+  document.getElementById('res-sub').textContent = sim.post + ' · ' + sim.comp;
+
+  const total = totalA + totalB;
+  const max = sim.indicators.length * 2;
+  document.getElementById('res-scores').innerHTML = `
+    <div class="res-score-item"><div class="res-score-num">${total}</div><div class="res-score-lbl">Верных ответов<br>из ${max}</div></div>
+    <div class="res-score-item"><div class="res-score-num">${totalA} / ${sim.indicators.length}</div><div class="res-score-lbl">Цитаты<br>выбраны верно</div></div>
+    <div class="res-score-item"><div class="res-score-num">${totalB} / ${sim.indicators.length}</div><div class="res-score-lbl">Баллы<br>выставлены верно</div></div>`;
+
+  document.getElementById('res-rules').innerHTML = sim.rules.map(r => `<li>${r}</li>`).join('');
+  document.getElementById('res-key').innerHTML = `<b>Главный принцип:</b> ${sim.key}`;
+}
+</script>
+</body>
+</html>
